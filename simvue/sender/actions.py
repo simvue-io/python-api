@@ -212,8 +212,15 @@ class UploadAction:
             simvue_monitor_run.log_event(f"Uploading {_label} '{identifier}'")
         _json_file = cache_directory.joinpath(f"{cls.object_type}/{identifier}.json")
 
-        with _json_file.open() as in_f:
-            _data = json.load(in_f)
+        try:
+            with _json_file.open() as in_f:
+                _data = json.load(in_f)
+        except json.JSONDecodeError as err:
+            if throw_exceptions:
+                raise
+            # Keep the file for retry in case a writer is still filling it.
+            cls.logger.warning("Skipping invalid JSON in %s: %s", _json_file, err)
+            return
 
         if _data.pop("upload_failed", False) and not retry_failed:
             return
