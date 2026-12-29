@@ -165,7 +165,14 @@ class Artifact:
             _id = typing.cast("str | None", _entry.pop("id"))
             yield (
                 _id,
-                Artifact(_local=True, _read_only=True, identifier=_id, **_entry),
+                Artifact(
+                    _local=True,
+                    _read_only=True,
+                    identifier=_id,
+                    server_url=server_url,
+                    server_token=server_token,
+                    **_entry,
+                ),
             )
 
     @classmethod
@@ -328,5 +335,12 @@ class Artifact:
             _id = typing.cast("str", _entry.pop("id"))
             yield (
                 _id,
-                Artifact(_local=True, _read_only=True, identifier=_id, **_entry),
+                Artifact(
+                    _local=True,
+                    _read_only=True,
+                    identifier=_id,
+                    server_url=server_url,
+                    server_token=server_token,
+                    **_entry,
+                ),
             )

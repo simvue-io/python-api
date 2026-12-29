@@ -350,6 +350,9 @@ class Folder(SimvueObject):
 @pydantic.validate_call
 def get_folder_from_path(
     path: typing.Annotated[str, pydantic.Field(pattern=FOLDER_REGEX)],
+    *,
+    server_url: str | None = None,
+    server_token: pydantic.SecretStr | None = None,
 ) -> Folder:
     """Retrieve a folder from its path.
 
@@ -357,6 +360,10 @@ def get_folder_from_path(
     ----------
     path : str
         folder path on server
+    server_url : str | None, optional
+        alternative server URL, default None
+    server_token : SecretStr | None, optional
+        token for alternative server, default None
 
     Returns
     -------
@@ -368,7 +375,12 @@ def get_folder_from_path(
     ObjectNotFoundError
         if no match was found for this path
     """
-    _folders = Folder.get(filters=json.dumps([f"path == {path}"]), count=1)
+    _folders = Folder.get(
+        filters=json.dumps([f"path == {path}"]),
+        count=1,
+        server_url=server_url,
+        server_token=server_token,
+    )
 
     if not (_first_entry := next(_folders, None)):
         raise ObjectNotFoundError(obj_type="folder", name=path)
