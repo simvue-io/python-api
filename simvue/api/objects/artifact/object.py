@@ -62,7 +62,13 @@ class ObjectArtifact(ArtifactBase):
 
         """
         kwargs.pop("original_path", None)
-        super().__init__(identifier, original_path="", **kwargs)
+        super().__init__(
+            identifier,
+            original_path="",
+            server_url=server_url,
+            server_token=server_token,
+            **kwargs,
+        )
 
     @override
     @classmethod

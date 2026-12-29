@@ -135,7 +135,11 @@ class Client:
             or multiple/no runs are found
 
         """
-        _runs = Run.get(filters=json.dumps([f"name == {name}"]))
+        _runs = Run.get(
+            filters=json.dumps([f"name == {name}"]),
+            server_url=self._user_config.server.url,
+            server_token=self._user_config.server.token,
+        )
 
         if not (_first_entry := next(_runs, None)):
             raise RuntimeError("Could not collect ID - no run found with this name.")
@@ -769,7 +773,11 @@ class Client:
 
         """
         try:
-            _folder = get_folder_from_path(path=folder_path)
+            _folder = get_folder_from_path(
+                path=folder_path,
+                server_url=self._user_config.server.url,
+                server_token=self._user_config.server.token,
+            )
         except ObjectNotFoundError:
             return None
         _folder.read_only(is_read_only=read_only)
@@ -845,7 +853,11 @@ class Client:
             if there was a failure retrieving information from the server
 
         """
-        _run = Run(identifier=run_id)
+        _run = Run(
+            identifier=run_id,
+            server_url=self._user_config.server.url,
+            server_token=self._user_config.server.token,
+        )
 
         for _id, _ in _run.metrics:
             yield _id
@@ -951,14 +963,17 @@ class Client:
                 "'xaxis=timestamp'",
             )
 
-        _args: dict[str, str | list[object]] = (
-            {"filters": json.dumps(run_filters)} if run_filters else {}
-        )
-
         _run_data: dict[str, object] = {}
 
         if not run_ids:
-            _run_data = dict(Run.get(**_args))  # pyright: ignore[reportArgumentType]
+            _filters = {"filters": json.dumps(run_filters)} if run_filters else {}
+            _run_data = dict(
+                Run.get(
+                    server_url=self._user_config.server.url,
+                    server_token=self._user_config.server.token,
+                    **_filters,  # pyright: ignore[reportArgumentType]
+                )
+            )
 
         _run_metrics: dict[str, object] = self._get_run_metrics_from_server(
             metric_names=metric_names,
@@ -978,7 +993,8 @@ class Client:
             )
         if use_run_names:
             _run_metrics = {
-                Run(identifier=key).name: _run_metrics[key] for key in _run_metrics
+                self.get_run_name_from_id(run_id): metrics
+                for run_id, metrics in _run_metrics.items()
             }
         return parse_run_set_metrics(
             _run_metrics,
@@ -1197,7 +1213,11 @@ class Client:
                 return [
                     alert.name
                     for _, alert in Alert.get(
-                        sorting=_sorting, count=count_limit, offset=start_index
+                        sorting=_sorting,
+                        count=count_limit,
+                        offset=start_index,
+                        server_url=self._user_config.server.url,
+                        server_token=self._user_config.server.token,
                     )
                 ]
             return [
@@ -1211,6 +1231,8 @@ class Client:
                     else None,
                     count=count_limit,
                     offset=start_index,
+                    server_url=self._user_config.server.url,
+                    server_token=self._user_config.server.token,
                 )
             ]
 
@@ -1220,6 +1242,11 @@ class Client:
                 " argument 'sort_by_columns' will be ignored",
             )
 
+        _run = Run(
+            identifier=run_id,
+            server_url=self._user_config.server.url,
+            server_token=self._user_config.server.token,
+        )
         _alerts = [
             Alert(
                 identifier=alert.get("id"),
@@ -1227,7 +1254,7 @@ class Client:
                 server_token=self._user_config.server.token,
                 **alert,
             )
-            for alert in Run(identifier=run_id).get_alert_details()
+            for alert in _run.get_alert_details()
         ]
 
         if names_only:

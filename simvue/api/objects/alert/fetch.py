@@ -209,6 +209,8 @@ class Alert:
                     EventsAlert(
                         _read_only=True,
                         identifier=_id,
+                        server_url=server_url,
+                        server_token=server_token,
                         _local=True,
                         _offline=False,
                         _user_agent=None,
@@ -218,7 +220,14 @@ class Alert:
             elif _entry["source"] == "user":
                 yield (
                     _id,
-                    UserAlert(_read_only=True, identifier=_id, _local=True, **_entry),
+                    UserAlert(
+                        _read_only=True,
+                        identifier=_id,
+                        server_url=server_url,
+                        server_token=server_token,
+                        _local=True,
+                        **_entry,
+                    ),
                 )
             elif (
                 _entry["source"] == "metrics"
@@ -233,6 +242,8 @@ class Alert:
                         _local=True,
                         _read_only=True,
                         identifier=_id,
+                        server_url=server_url,
+                        server_token=server_token,
                         **_entry,
                     ),
                 )
@@ -246,6 +257,8 @@ class Alert:
                         _local=True,
                         _read_only=True,
                         identifier=_id,
+                        server_url=server_url,
+                        server_token=server_token,
                         _offline=False,
                         _user_agent=None,
                         **_entry,
@@ -261,6 +274,8 @@ class Alert:
                         _local=True,
                         _read_only=True,
                         identifier=_id,
+                        server_url=server_url,
+                        server_token=server_token,
                         **_entry,
                     ),
                 )
